@@ -1,39 +1,29 @@
-# Use Rust official image as build base
-FROM rustlang/rust:nightly AS builder
+# Use an official Python runtime as a parent image
+FROM python:3.9-slim
+
+# Set the working directory in the container
+WORKDIR /usr/src/app
+
+# Copy the requirements file into the container at /usr/src/app
+COPY requirements.txt ./
 
 # Install system dependencies
-RUN apt-get update && apt-get install -y \
-    libssl-dev \
-    pkg-config \
-    && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y postgresql-client gzip
 
-# Create app directory
-WORKDIR /app
+# Install any needed packages specified in requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy source code
+# Copy the rest of the application's code into the container
 COPY . .
 
-# Set SQLX offline mode and build the application in release mode
-ENV SQLX_OFFLINE=true
-RUN cargo build --release
-
-# Use Debian slim image for runtime
-FROM debian:bookworm-slim
-
-# Install runtime dependencies
-RUN apt-get update && apt-get install -y \
-    ca-certificates \
-    libssl3 \
-    && rm -rf /var/lib/apt/lists/*
-
-# Create app directory
-WORKDIR /app
-
-# Copy the binary from builder stage
-COPY --from=builder /app/target/release/users ./users
-
-# Expose port
+# Make port 8080 available to the world outside this container
 EXPOSE 8080
 
-# Run the application
-CMD ["./users"]
+# Define environment variable
+ENV FLASK_APP manage.py
+
+# Copy the entrypoint script
+COPY entrypoint.sh ./
+
+# Run the entrypoint script
+ENTRYPOINT ["./entrypoint.sh"]
