@@ -1,0 +1,10 @@
+Flask
+Flask-SQLAlchemy
+Flask-Migrate
+Flask-JWT-Extended
+psycopg2-binary
+boto3
+APScheduler
+gunicorn
+python-dotenv
+argon2-cffi
