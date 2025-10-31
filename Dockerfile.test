@@ -1,0 +1,17 @@
+# Use the existing builder image
+FROM rustlang/rust:nightly AS tester
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    libssl-dev \
+    pkg-config \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create app directory
+WORKDIR /app
+
+# Copy source code
+COPY . .
+
+# Run the test
+CMD ["cargo", "run", "--bin", "test_db_conn"]

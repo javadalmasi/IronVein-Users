@@ -1,0 +1,62 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE s3_settings \n         SET \n            access_key = COALESCE($1, access_key),\n            secret_key = COALESCE($2, secret_key),\n            bucket_name = COALESCE($3, bucket_name),\n            region = COALESCE($4, region),\n            updated_at = NOW()\n         WHERE id = $5\n         RETURNING id, access_key, secret_key, bucket_name, region, created_at, updated_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "access_key",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "secret_key",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "bucket_name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "region",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 5,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 6,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "f2868a8a96192e011bb8f1296493bfc881ae3f957a85fbe1d2c883f525a1ba1c"
+}
