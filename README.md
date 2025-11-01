@@ -89,6 +89,7 @@ A full list of all implemented API routes is available in the Postman collection
 - `SECRET_KEY`: Secret key for Flask application.
 - `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET_NAME`, `S3_REGION`: Credentials for S3 backup.
 - `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`: PostgreSQL credentials.
+- `ADMIN_EMAIL`, `ADMIN_PASSWORD`: Credentials for the default admin user, created on first startup.
 
 ## License
 

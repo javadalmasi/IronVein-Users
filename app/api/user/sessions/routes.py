@@ -1,5 +1,5 @@
 from flask import Blueprint, request, jsonify
-from flask_jwt_extended import jwt_required, get_jwt_identity, get_jti
+from flask_jwt_extended import jwt_required, get_jwt_identity, get_jwt
 from app.models import db, Session
 
 sessions_bp = Blueprint('sessions_bp', __name__)
@@ -35,23 +35,22 @@ def deactivate_session(session_id):
 @jwt_required()
 def deactivate_all_other_sessions():
     user_id = get_jwt_identity()
-    current_token = get_jti(request.headers['Authorization'].split()[1]) # This is not robust, needs better JWT handling
+    auth_header = request.headers.get('Authorization')
+    current_token = auth_header.split(" ")[1] if auth_header else None
 
-    # Find the current session based on the token
-    current_session = Session.query.filter_by(token=request.headers['Authorization'].split()[1]).first()
+    if not current_token:
+        return jsonify(success=False, message="Authorization header missing."), 401
 
-    if current_session:
-        # Deactivate all other active sessions for the user
-        sessions_to_deactivate = Session.query.filter(
-            Session.user_id == user_id,
-            Session.is_active == True,
-            Session.id != current_session.id
-        ).all()
+    # Deactivate all sessions for the user except the one matching the current token
+    sessions_to_deactivate = Session.query.filter(
+        Session.user_id == user_id,
+        Session.is_active == True,
+        Session.token != current_token
+    ).all()
 
-        for session in sessions_to_deactivate:
-            session.is_active = False
+    deactivated_count = len(sessions_to_deactivate)
+    for session in sessions_to_deactivate:
+        session.is_active = False
 
-        db.session.commit()
-        return jsonify(success=True, message="All other sessions have been deactivated."), 200
-    else:
-        return jsonify(success=False, message="Current session could not be identified."), 400
+    db.session.commit()
+    return jsonify(success=True, message=f"{deactivated_count} other sessions have been deactivated."), 200
