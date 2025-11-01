@@ -52,4 +52,8 @@ def create_app(config_class=Config):
     if os.environ.get('FLASK_ENV') != 'testing':
         start_scheduler()
 
+    # Register CLI commands
+    from . import commands
+    commands.init_app(app)
+
     return app
